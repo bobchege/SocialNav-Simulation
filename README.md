@@ -43,4 +43,38 @@ ros2 run ros_tcp_endpoint default_server_endpoint --ros-args -p ROS_IP:=127.0.0.
 It should show a message indicating that the connection is established.
 
 ## Scenes
-Currently, there are two scenes: Sample and Test scenes. In the sample scene, all supported robots are added, with a pedestrian agent. In the test scene, a lab floor is added.
+Currently, there are two scenes: Sample and Test scenes. In the sample scene, all supported robots are added, with a pedestrian agent. In the test scene, a lab floor is added and this is the primary scene where the multiple Peds and Tiago models exist. Once running to view all the topics for example with 2 Peds is shown below.
+```bash
+bobmu1@W467774:~$ ros2 topic list
+/cmd_vel
+/odom
+/parameter_events
+/pedestrian/id_0/Ped
+/pedestrian/id_0/Ped/speed
+/pedestrian/id_1/Ped
+/pedestrian/id_1/Ped/speed
+/pedestrians/markers
+/pedestrians/poses
+/rosout
+/scan
+/tf
+```
+
+## Executing the position and speed on the Peds and Tiago
+Each Ped generated has a speed and position topic generated automatically in the following formats respectively, "/pedestrian/id_<id_no>/Ped/speed" and "/pedestrian/id_<id_no>/Ped". Positional change is executed in the X and Y axis relatively to its current position by publishing to the relevant topic as follows. In this case Ped id:0 will moe 1.5m in the Y direction relative to its current position.
+```bash
+ros2 topic pub --once /pedestrian/id_0/Ped geometry_msgs/msg/Point "{x: 0.0, y: 1.5, z: 0.0}"
+publisher: beginning loop
+publishing #1: geometry_msgs.msg.Point(x=0.0, y=1.5, z=0.0)
+```
+To be able to define the Ped speed in its current direction of motion, this would be done by publishing to the relevant topic as shown below.
+```bash
+ros2 topic pub --once /pedestrian/id_0/Ped/speed std_msgs/msg/Float32 "{data: 1.8}"
+publisher: beginning loop
+publishing #1: std_msgs.msg.Float32(data=1.8)
+```
+The Tiago Motion is implemented by publishing to the "/cmd_vel" topic as shown below.
+```bash
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+```
+
